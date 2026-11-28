@@ -1,0 +1,42 @@
+
+name: Deploy Application 2
+
+on:
+  push:
+    branches:
+      - main
+
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: self-hosted
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Check Docker
+        run: docker --version
+
+      - name: Build Docker image
+        run: |
+          docker build -t app2-test:latest .
+
+      - name: Stop old container
+        run: |
+          docker rm -f app2-test || true
+
+      - name: Run new container
+        run: |
+          docker run -d \
+            --name app2-test \
+            --restart unless-stopped \
+            -p 8082:80 \
+            app2-test:latest
+
+      - name: Verify deployment
+        run: |
+          docker ps
+          curl -f http://localhost:8082
+
